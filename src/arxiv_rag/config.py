@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def _env(name: str, default: str) -> str:
     return os.environ.get(f"ARXIVRAG_{name}", default)
@@ -26,12 +27,12 @@ class Settings:
     # Embedding model, always local through Ollama.
     embed_model: str = "nomic-embed-text"
 
-    data_dir: Path = Path("data")
+    data_dir: Path = PROJECT_ROOT/ "data"
     collection: str = "arxiv_abstracts"
     top_k: int = 6
 
     @classmethod
-    def from_env(cls, env_file: str | Path | None = ".env") -> "Settings":
+    def from_env(cls, env_file: str | Path | None = PROJECT_ROOT / ".env") -> "Settings":
         if env_file:
             load_dotenv(env_file, override=False)
         return cls(
