@@ -54,7 +54,7 @@ def from_result(result: arxiv.Result) -> Paper:
         primary_category=result.primary_category,
         published=result.published.date().isoformat(),
         updated=result.updated.date().isoformat(),
-        abs_url=f"https://arxiv.org/abd.{_VERSION.sub("", short)}",
+        abs_url=f"https://arxiv.org/abs/{_VERSION.sub("", short)}",
         pdf_url=result.pdf_url or "",
     )
 
