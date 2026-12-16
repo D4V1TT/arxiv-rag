@@ -49,7 +49,7 @@ def cmd_fetch(args: argparse.Namespace, settings: Settings) -> None:
 def cmd_index(args, settings: Settings) -> None:
     papers = list(load(settings.papers_path).values())
     if not papers:
-        sys,exit("No papers yet. Run 'arxiv-rag fetch' first.")
+        sys.exit("No papers yet. Run 'arxiv-rag fetch' first.")
     store = _store(settings)
     added, skipped = index_papers(store, papers, progress=lambda done, total: print(f" embedded {done}/{total}", flush=True))
     print(f"Indexed {added} new papers ({skipped} were already in the collection).")
@@ -66,7 +66,7 @@ def cmd_search(args, settings: Settings) -> None:
 def cmd_ask(args, settings: Settings) -> None:
     store = _store(settings)
     chain = build_chain(store.as_retriever(search_kwargs={"k": args.k or settings.top_k}), make_llm(settings))
-    result = ask(chain, args.queston)
+    result = ask(chain, args.question)
     print(result.answer + "\n\nSources:")
     for s in result.sources:
         print(f"  {'*' if s.cited else ' '} [{s.arxiv_id}]  {s.published}  {s.title}\n  {s.url}")
