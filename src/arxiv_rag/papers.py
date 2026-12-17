@@ -12,14 +12,17 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Iterable, Iterator
+from typing import Iterable, Iterator, Literal
 
 import arxiv
 from pydantic import BaseModel
 
 _VERSION = re.compile(r"v\d+$")
+
+DateField = Literal["submittedDate", "lastUpdatedDate"]
 
 
 class Paper(BaseModel):
@@ -35,6 +38,10 @@ class Paper(BaseModel):
     abs_url: str
     pdf_url: str
 
+    @property
+    def version_number(self) -> int:
+        return int(self.version.lstrip("v") or 1)
+
 
 def _clean(text: str) -> str:
     """Collapse whitespaces."""
@@ -42,10 +49,11 @@ def _clean(text: str) -> str:
 
 
 def from_result(result: arxiv.Result) -> Paper:
-    short = result.get_short_id()
+    short = result.get_short_id() # "2410.12345v2"
     version = _VERSION.search(short)
+    paper_id = _VERSION.sub("", short)
     return Paper(
-        id=_VERSION.sub("", short),
+        id=paper_id,
         version=version.group(0) if version else "v1",
         title=_clean(result.title),
         abstract=_clean(result.summary),
@@ -54,23 +62,25 @@ def from_result(result: arxiv.Result) -> Paper:
         primary_category=result.primary_category,
         published=result.published.date().isoformat(),
         updated=result.updated.date().isoformat(),
-        abs_url=f"https://arxiv.org/abs/{_VERSION.sub("", short)}",
+        abs_url=f"https://arxiv.org/abs/{paper_id}",
         pdf_url=result.pdf_url or "",
     )
 
-def build_query(category: str, since: date, until:date) -> str:
+def build_query(category: str, since: date, until: date, date_field: DateField = "submittedDate") -> str:
     """arXiv search syntax: a category plus a submission date range (YYYMMDDHHMM)"""
-    return f"cat:{category} AND submittedDate:[{since:%Y%m%d}0000 TO {until:%Y%m%d}2359]"
+    return f"cat:{category} AND {date_field}:[{since:%Y%m%d}0000 TO {until:%Y%m%d}2359]"
 
 
 def fetch(categories: list[str], since: date, until: date, max_per_category: int,
-          client: arxiv.Client | None = None) -> Iterator[Paper]:
+          date_field: DateField = "submittedDate", client: arxiv.Client | None = None) -> Iterator[Paper]:
     client = client or arxiv.Client(page_size=100, delay_seconds=3.0, num_retries=5)
+    sort_by = (arxiv.SortCriterion.LastUpdatedDate if date_field == "lastUpdateDate"
+               else arxiv.SortCriterion.SubmittedDate)
     for category in categories:
         search = arxiv.Search(
-            query=build_query(category, since, until),
+            query=build_query(category, since, until, date_field),
             max_results=max_per_category,
-            sort_by=arxiv.SortCriterion.SubmittedDate,
+            sort_by=sort_by,
             sort_order=arxiv.SortOrder.Descending
         )
         for result in client.results(search):
@@ -88,21 +98,51 @@ def load(path: Path) -> dict[str, Paper]:
     return papers
 
 
-def save_new(path: Path, papers: Iterable[Paper]) -> tuple[int, int]:
-    """Append papers that are not stored yet. Returns (added, skipped)."""
-    existing = load(path)
+def _write_all(path: Path, papers: Iterable[Paper]) -> None:
+    """Write to a temporary file, then replace: a crash mid-write never leaves a half file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    added = skipped = 0
-
-    with open(path, "a", encoding="utf-8") as f:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         for p in papers:
-            if p.id in existing:
-                skipped += 1
-                continue
-            existing[p.id] = p
             f.write(json.dumps(p.model_dump(), ensure_ascii=False) + "\n")
-            added += 1
-    return added, skipped
+    tmp.replace(path)
+
+
+@dataclass
+class MergeResult:
+    added: list[str] = field(default_factory=list)
+    updated: list[str] = field(default_factory=list)
+    unchanged: int = 0
+    skipped_old: int = 0
+
+    @property
+    def changed(self) -> list[str]:
+        return list(dict.fromkeys(self.added + self.updated))
+
+def merge(path: Path, papers: Iterable[Paper], min_published: str | None = None) -> MergeResult:
+    """Add new papers and replace papers that arXiv has a newer version of.
+
+    min_published: when updating by lastUpdatedDate, arXiv also returns new versions of papers
+    from years ago. Unknown papers published before this date are skipped, so the corpus keeps
+    its time window instead of collecting random ol papers"""
+    stored = load(path)
+    result = MergeResult()
+    for p in papers:
+        old = stored.get(p.id)
+        if old is None:
+            if min_published and p.published < min_published:
+                result.skipped_old += 1
+                continue
+            stored[p.id] = p
+            result.added.append(p.id)
+        elif p.version_number > old.version_number:
+            stored[p.id] = p
+            result.updated.append(p.id)
+        else:
+            result.unchanged += 1
+    if result.changed:
+        _write_all(path, stored.values())
+    return result
 
 
 
