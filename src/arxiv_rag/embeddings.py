@@ -10,7 +10,7 @@ from langchain_core.embeddings import Embeddings
 from langchain_ollama import OllamaEmbeddings
 
 class PrefixedEmbeddings(Embeddings):
-    def __init__(self, inner: Embeddings, document_prefix: str = "search_document", query_prefix: str = "search_query: ") -> None:
+    def __init__(self, inner: Embeddings, document_prefix: str = "search_document: ", query_prefix: str = "search_query: ") -> None:
         self.inner = inner
         self.document_prefix = document_prefix
         self.query_prefix = query_prefix
