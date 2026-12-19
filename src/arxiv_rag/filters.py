@@ -59,9 +59,9 @@ class SearchFilter(BaseModel):
             cats = [{"categories": {"$contains": c}} for c in self.categories]
             conditions.append(cats[0] if len(cats) == 1 else {"$or": cats})
         if self.since:
-            conditions.append({"published_int": {"gte": int(self.since.strftime("%Y%m%d"))}})
+            conditions.append({"published_int": {"$gte": int(self.since.strftime("%Y%m%d"))}})
         if self.until:
-            conditions.append({"published_int": {"lte": int(self.until.strftime("%Y%m%d"))}})
+            conditions.append({"published_int": {"$lte": int(self.until.strftime("%Y%m%d"))}})
         if not conditions:
             return None
         return conditions[0] if len(conditions) == 1 else {"$and": conditions}
