@@ -154,7 +154,7 @@ class ArxivRetriever(BaseRetriever):
         if self.mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {self.mode!r}")
         k = k or self.k
-        flr = flt or SearchFilter()
+        flt = flt or SearchFilter()
         queries = [query] + (self.multi_query.expand(query) if self.multi_query else [])
 
         rankings: list[list[str]] = []
