@@ -24,7 +24,7 @@ class KeywordEmbeddings(Embeddings):
         norm = math.sqrt(sum(x * x for x in v)) or 1.0
         return [x / norm for x in v]
 
-    def _embed_documents(self, texts: list[str]) -> list[list[float]]:
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
         return [self._embed(t) for t in texts]
 
     def embed_query(self, text: str) -> list[float]:
