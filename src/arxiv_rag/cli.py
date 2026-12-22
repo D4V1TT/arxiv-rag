@@ -48,8 +48,8 @@ def _progress(label: str, every: int = 50):
 
 
 def _settings(args: argparse.Namespace, base: Settings) -> Settings:
-    return base.with_overrides(embed_model=args.embed_model if args.embed_model else None,
-                               retrieval_mode=args.retrieval_mode if args.retrieval_mode else None)
+    return base.with_overrides(embed_model=getattr(args, "embed_model", None),
+                               retrieval_mode=getattr(args, "mode", None),)
 
 
 def _filter(args: argparse.Namespace) -> SearchFilter:
@@ -62,8 +62,8 @@ def _filter(args: argparse.Namespace) -> SearchFilter:
 
 def _setup_name(args: argparse.Namespace, settings: Settings) -> dict:
     return {"embed": settings.embed_model, "mode": settings.retrieval_mode,
-            "multi_query": bool(args.multi_query if args.multi_query else False),
-            "rerank": args.rerank if args.rerank else "-"}
+            "multi_query": bool(getattr(args, "multi_query", False)),
+            "rerank": getattr(args, "rerank", None) or "-"}
 
 
 # --- data ---
@@ -324,4 +324,5 @@ def main(argv: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    #main()
+    main(["index", "--days", "45"])
