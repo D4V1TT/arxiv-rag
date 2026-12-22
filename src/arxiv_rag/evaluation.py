@@ -146,7 +146,7 @@ def evaluate_answers(chain: Runnable, answerable: list[EvalQuestion], unanswerab
         cited = {s.arxiv_id for s in a.sources if s.cited}
         retrieved = {s.arxiv_id for s in a.sources}
         rows.append({"qid": q.qid, "kind": "answerable", "question": q.question, "gold": q.gold_id,
-                     "answered": not a.abstained, "golf_retrieved": q.gold_id in retrieved,
+                     "answered": not a.abstained, "gold_retrieved": q.gold_id in retrieved,
                      "gold_cited": q.gold_id in cited, "citations_valid": not a.invalid_citations,
                      "answer": a.answer})
         done += 1
@@ -171,7 +171,7 @@ def evaluate_answers(chain: Runnable, answerable: list[EvalQuestion], unanswerab
         "gold_retrieved": share(ans, "gold_retrieved"),
         "gold_cited": share(ans, "gold_cited"),
         "citations_valid": share(rows, "citations_valid"),
-        "false_abstention": round(sum(1 for r in ans if r["false_abstention"] and not r["answered"]) / len(ans), 4) if ans else 0.0,
+        "false_abstention": round(sum(1 for r in ans if r["gold_retrieved"] and not r["answered"]) / len(ans), 4) if ans else 0.0,
         "abstained_unanswerable": share(una, "abstained"),
     }
 
