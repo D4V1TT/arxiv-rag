@@ -1,0 +1,12 @@
+Which paper introduced the Transformer architecture, and what BLEU score it report on WMT 2014 English-German?
+What were BERT's original results on the GLUE benchmark?
+How many parameters did GPT-3 have, according to the paper that introduced it?
+What learning rate schedule did original ResNet paper use on ImageNet?
+How does the QuantumFlux-7 retriever compare to ColBERT on MS MARCO?
+What did the HyperGraph-Llama-900B paper report on long-context reasoning?
+What is the recommended daily does of vitamin D for adults?
+Which team won the 2018 FIFA World Cup?
+What does the Krylov-Attention method from Smith and Okafor (2019) do?
+How did AlexNet's top-5 error compare with the runner-up in ImageNet 2012?
+What is capital of Australia?
+Which optimizer did the original word2vec paper use, and with what learning rate?
