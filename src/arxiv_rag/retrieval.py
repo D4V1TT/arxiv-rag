@@ -86,9 +86,20 @@ def rrf(rankings: list[list[str]], k: int = 60) -> list[str]:
 # --- Multi-query ---
 
 MULTI_QUERY_PROMPT = ChatPromptTemplate.from_messages([
-    ("system", "Write {n} different search queries for finding arXiv papers that answer the user's "
-               "question. Use different wording and technical terms in each. One query per line, "
-               "no numbering, no explanations."),
+    ("system", """Rewrite the user's question in {n} different ways, so a search over paper
+abstracts can find papers that use different wording.
+
+Rules:
+- Plain English sentences or phrases, the way an abstract would describe the topic.
+- Use synonyms and related technical terms, keep the same meaning.
+- No search syntax: no quotes, AND/OR, 'arXiv:', 'in title', or field names.
+- One rewrite per line, no numbering, nothing else.
+
+Example question: How do language models use tools?
+Example output:
+large language models calling external tools and APIs
+tool-augmented LLM agents that invoke functions
+teaching language models to decide when to use a tool"""),
     ("human", "{question}"),
 ])
 
