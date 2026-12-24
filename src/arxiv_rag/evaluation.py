@@ -44,10 +44,19 @@ QUESTION_PROMPT = ChatPromptTemplate.from_messages([
 Given one paper, write ONE question that this paper answers, as a researcher who does not know
 the paper would type it.
 
+
+EXAMPLE:
+- title: FoRSE: Foreground-Duided Residual Spatiotemporal Enhancement for Mitigating Temporal Hallucinations in Video-LLMs
+- distinctive terms: FoRSE, Video-LLMs
+- bad question: How does FoRSE imporve temporal understanding in Video-LLMs without training changes? 
+- good question: How can video language models be stopped from describing events in the wrong order, without retraining them?
+
 Rules:
 - Ask about the problem, method or finding, in your own words.
-- Do NOT copy the title or distinctive phrases from it. Do NOT name the paper, its model or its authors.
-- One sentence, under 25 words. Output only the question."""),
+- Do NOT name the paper, its model or its authors.
+- One sentence, under 25 words. Output only the good question.
+- Identify a 2-3 distinctive terms and never use them in question.
+"""),
     ("human", "TITLE: {title}\n\nABSTRACT: {abstract}"),
 ])
 
