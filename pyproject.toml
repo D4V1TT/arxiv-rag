@@ -1,17 +1,36 @@
 [project]
 name = "arxiv-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "Question answering over recent arXiv papers with LangChain and Chroma, with citations"
 readme = "README.md"
+rrequires-python = ">=3.11"
 authors = [
     { name = "Davit Tavadze", email = "davitit9@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "arxiv>=4.1.1",
+    "bm25s>=0.3.17",
+    "fastapi>=0.168.4",
+    "langchain-chroma>=1.2.0",
+    "langchain-core>=1.9.4",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.10",
+    "pydantic>=2.14.4",
+    "pystemmer>=3.2.1",
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "stemmer>=0.0.4",
+]
 
 [project.scripts]
-arxiv-rag = "arxiv_rag:main"
+arxiv-rag = "arxiv_rag.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.2,<0.13.0"]
 build-backend = "uv_build"
+
+[project.optional-dependencies]
+rerank = [
+    "sentence-transformers"
+]

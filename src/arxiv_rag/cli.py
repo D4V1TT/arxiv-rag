@@ -324,5 +324,4 @@ def main(argv: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    #main()
-    main(["ask", "Agent papers in information retrieval from the last week?", "--multi-query", "--rerank"])
+    main()
